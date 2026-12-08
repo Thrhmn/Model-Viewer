@@ -19,7 +19,9 @@ export class XktAdapter {
   }
 
   async load(url, name, onProgress) {
-    let loader = this.loader; const opts = { id: 'model', src: url, edges: true };
+    // Read the local file ourselves: xeokit's default loader appends "?_=timestamp", which breaks blob: URLs.
+    const buf = await (await fetch(url)).arrayBuffer();
+    let loader = this.loader; const opts = { id: 'model', edges: true, [this.ifc ? 'ifc' : 'xkt']: buf };
     if (this.ifc) { // IFC is parsed locally in the browser by web-ifc (WASM)
       const WebIFC = await import('web-ifc'), api = new WebIFC.IfcAPI();
       api.SetWasmPath('https://cdn.jsdelivr.net/npm/web-ifc@0.0.51/'); await api.Init();
